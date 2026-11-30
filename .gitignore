@@ -1,0 +1,31 @@
+# Ambientes virtuais Python
+.venv/
+venv/
+env/
+ENV/
+
+# Caches e artefatos de compilação Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Banco de dados SQLite local (gerado em tempo de execução pela API)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Variáveis de ambiente e logs locais
+.env
+*.log
+
+# Arquivos de editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
