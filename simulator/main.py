@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 from sensors import SENSORS, generate_reading
 
-API_URL = os.getenv("SENSOR_API_URL", "http://localhost:8080/api/sensor/data")
+API_URL = os.getenv("SENSOR_API_URL", "http://localhost:8000/api/sensor/data")
 INTERVAL_SECONDS = float(os.getenv("SIMULATOR_INTERVAL", "3.0"))
 
 
