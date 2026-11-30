@@ -204,3 +204,11 @@ tbody tr:hover {
   color: var(--text-secondary);
   padding: 1.5rem;
 }
+
+.chart-wrapper {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  height: 290px;
+}

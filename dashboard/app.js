@@ -13,6 +13,9 @@ const refreshBtn = document.getElementById("refresh-btn");
 const sensorCardsEl = document.getElementById("sensor-cards");
 const readingsTbodyEl = document.getElementById("readings-tbody");
 const lastUpdateEl = document.getElementById("last-update");
+const chartCanvas = document.getElementById("sensor-chart");
+
+let telemetryChart = null;
 
 function formatValue(sensorId, rawValue) {
   const meta = SENSOR_META[sensorId] || { label: sensorId, unit: "" };
@@ -36,6 +39,13 @@ function formatTimestamp(isoString) {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return isoString;
   return date.toLocaleString("pt-BR");
+}
+
+function formatShortTime(isoString) {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  return date.toLocaleTimeString("pt-BR");
 }
 
 function setApiStatus(state, text) {
@@ -83,6 +93,72 @@ function renderLatestCards(latestList) {
     .join("");
 }
 
+function renderHistoryChart(readingsList) {
+  if (!chartCanvas || typeof Chart === "undefined") return;
+
+  const ordered = Array.isArray(readingsList) ? [...readingsList].reverse() : [];
+  const tempSeries = ordered.filter((r) => r.sensorId === "temp-01").slice(-12);
+  const humSeries = ordered.filter((r) => r.sensorId === "hum-01").slice(-12);
+
+  const labels = (tempSeries.length >= humSeries.length ? tempSeries : humSeries).map((r) =>
+    formatShortTime(r.timestamp)
+  );
+
+  const tempValues = tempSeries.map((r) => Number(r.value));
+  const humValues = humSeries.map((r) => Number(r.value));
+
+  if (!telemetryChart) {
+    telemetryChart = new Chart(chartCanvas.getContext("2d"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Temperatura (°C)",
+            data: tempValues,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.15)",
+            tension: 0.3,
+          },
+          {
+            label: "Umidade (%)",
+            data: humValues,
+            borderColor: "#4ade80",
+            backgroundColor: "rgba(74, 222, 128, 0.15)",
+            tension: 0.3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: {
+            labels: { color: "#f8fafc" },
+          },
+        },
+        scales: {
+          x: {
+            ticks: { color: "#94a3b8" },
+            grid: { color: "rgba(148, 163, 184, 0.12)" },
+          },
+          y: {
+            ticks: { color: "#94a3b8" },
+            grid: { color: "rgba(148, 163, 184, 0.12)" },
+          },
+        },
+      },
+    });
+    return;
+  }
+
+  telemetryChart.data.labels = labels;
+  telemetryChart.data.datasets[0].data = tempValues;
+  telemetryChart.data.datasets[1].data = humValues;
+  telemetryChart.update();
+}
+
 function renderReadingsTable(readingsList) {
   if (!Array.isArray(readingsList) || readingsList.length === 0) {
     readingsTbodyEl.innerHTML = `
@@ -112,7 +188,7 @@ async function fetchDashboardData() {
   try {
     const [latestRes, historyRes] = await Promise.all([
       fetch(`${API_BASE}/data/latest`),
-      fetch(`${API_BASE}/data?limit=30`),
+      fetch(`${API_BASE}/data?limit=50`),
     ]);
 
     if (!latestRes.ok || !historyRes.ok) {
@@ -125,6 +201,7 @@ async function fetchDashboardData() {
     ]);
 
     renderLatestCards(latestData);
+    renderHistoryChart(historyData);
     renderReadingsTable(historyData);
 
     setApiStatus("ok", "API online (:8080)");

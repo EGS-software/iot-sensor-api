@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoramento de Sensores IoT</title>
   <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +24,13 @@
     <section aria-label="Últimas leituras por sensor">
       <h2>Última leitura por sensor</h2>
       <div id="sensor-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="chart-section" aria-label="Evolução temporal de temperatura e umidade">
+      <h2>Evolução temporal (Temperatura e Umidade)</h2>
+      <div class="chart-wrapper">
+        <canvas id="sensor-chart"></canvas>
+      </div>
     </section>
 
     <section class="history-section" aria-label="Histórico recente de leituras">
