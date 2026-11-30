@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000/api/sensor";
+const API_BASE = "/api/sensor";
 const POLL_INTERVAL_MS = 3000;
 
 const SENSOR_META = {
@@ -204,7 +204,7 @@ async function fetchDashboardData() {
     renderHistoryChart(historyData);
     renderReadingsTable(historyData);
 
-    setApiStatus("ok", "API online (:8000)");
+    setApiStatus("ok", "API online (:8080)");
     lastUpdateEl.textContent = `Última sincronização: ${new Date().toLocaleTimeString("pt-BR")}`;
   } catch (err) {
     setApiStatus("error", "API offline");
