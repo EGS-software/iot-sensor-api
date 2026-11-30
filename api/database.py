@@ -1,54 +1,50 @@
-import sqlite3
 from typing import Any
-from config import DB_PATH, TABLE_NAME
+from sqlalchemy import create_engine, select
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import sessionmaker
+
+from config import DATABASE_URL
+from models import SensorReading
 
 
-def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-def init_db() -> None:
-    with get_connection() as conn:
-        conn.execute(
-            f"""
-            CREATE TABLE IF NOT EXISTS {TABLE_NAME} (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                sensorId TEXT NOT NULL,
-                value REAL NOT NULL,
-                timestamp TEXT NOT NULL
-            )
-            """
-        )
-        conn.commit()
+connect_args = (
+    {"check_same_thread": False}
+    if make_url(DATABASE_URL).get_backend_name() == "sqlite"
+    else {}
+)
+engine = create_engine(
+    DATABASE_URL,
+    connect_args=connect_args,
+)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
 def insert_reading(sensor_id: str, value: float, timestamp: str) -> int:
-    with get_connection() as conn:
-        cursor = conn.execute(
-            f"""
-            INSERT INTO {TABLE_NAME} (sensorId, value, timestamp)
-            VALUES (?, ?, ?)
-            """,
-            (sensor_id, value, timestamp),
+    with SessionLocal.begin() as session:
+        reading = SensorReading(
+            sensorId=sensor_id,
+            value=value,
+            timestamp=timestamp,
         )
-        conn.commit()
-        return int(cursor.lastrowid)
+        session.add(reading)
+        session.flush()
+        return reading.id
 
 
 def fetch_readings(limit: int = 100, sensor_id: str | None = None) -> list[dict[str, Any]]:
-    query = f"SELECT id, sensorId, value, timestamp FROM {TABLE_NAME}"
-    params: list[Any] = []
-
+    statement = select(SensorReading).order_by(SensorReading.id.desc()).limit(limit)
     if sensor_id:
-        query += " WHERE sensorId = ?"
-        params.append(sensor_id)
+        statement = statement.where(SensorReading.sensorId == sensor_id)
 
-    query += " ORDER BY id DESC LIMIT ?"
-    params.append(limit)
+    with SessionLocal() as session:
+        readings = session.scalars(statement).all()
 
-    with get_connection() as conn:
-        rows = conn.execute(query, params).fetchall()
-
-    return [dict(row) for row in rows]
+    return [
+        {
+            "id": reading.id,
+            "sensorId": reading.sensorId,
+            "value": reading.value,
+            "timestamp": reading.timestamp,
+        }
+        for reading in readings
+    ]
