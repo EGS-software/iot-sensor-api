@@ -12,6 +12,22 @@ python -m alembic -c api/alembic.ini upgrade head
 python -m uvicorn main:app --app-dir api --reload
 ```
 
+Para abrir o dashboard, em outro terminal execute:
+
+```powershell
+python -m http.server 5500 --directory dashboard
+```
+
+Depois acesse `http://localhost:5500`. O dashboard consulta a API em `http://localhost:8000`.
+
+Para enviar leituras do simulador, deixe a API rodando no primeiro terminal e inicie o simulador em um segundo terminal:
+
+```powershell
+python .\simulator\main.py
+```
+
+O simulador usa `http://localhost:8000/api/sensor/data` por padrão. Para usar outro endereço, defina `SENSOR_API_URL`.
+
 Para um banco existente criado pela versão anterior da API, cujo esquema já contém a tabela `sensor_readings` com as colunas `id`, `sensorId`, `value` e `timestamp`, registre a revisão inicial sem recriar a tabela nem apagar os dados:
 
 ```powershell
