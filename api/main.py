@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from routes import router as sensor_router
 
 
@@ -14,3 +17,9 @@ app.add_middleware(
 )
 
 app.include_router(sensor_router)
+dashboard_directory = Path(__file__).resolve().parent.parent / "dashboard"
+app.mount(
+    "/",
+    StaticFiles(directory=dashboard_directory, html=True),
+    name="dashboard",
+)
