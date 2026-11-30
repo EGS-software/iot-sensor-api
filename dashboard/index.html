@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoramento de Sensores IoT</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Dashboard de Sensores IoT</h1>
+      <p class="subtitle">Leituras em tempo real via API REST (porta 8080)</p>
+    </div>
+
+    <div class="controls">
+      <span id="api-status" class="status-badge status-loading">Conectando...</span>
+      <button id="refresh-btn" type="button">Atualizar agora</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-label="Últimas leituras por sensor">
+      <h2>Última leitura por sensor</h2>
+      <div id="sensor-cards" class="cards-grid"></div>
+    </section>
+
+    <section class="history-section" aria-label="Histórico recente de leituras">
+      <div class="history-header">
+        <h2>Leituras recentes</h2>
+        <span id="last-update" class="meta-text">Aguardando dados...</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Sensor</th>
+              <th>Valor</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="readings-tbody">
+            <tr>
+              <td colspan="4" class="empty-row">Carregando leituras...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
