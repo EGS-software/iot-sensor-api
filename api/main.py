@@ -1,17 +1,9 @@
-from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from database import init_db
 from routes import router as sensor_router
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    init_db()
-    yield
-
-
-app = FastAPI(title="IoT Sensor API", lifespan=lifespan)
+app = FastAPI(title="IoT Sensor API")
 
 app.add_middleware(
     CORSMiddleware,

@@ -9,13 +9,13 @@ router = APIRouter(prefix="/api/sensor", tags=["Sensors"])
 def create_sensor_reading(payload: SensorReadingIn):
     reading_id = insert_reading(
         sensor_id=payload.sensorId,
-        value=payload.value,
+        value=float(payload.value),
         timestamp=payload.timestamp,
     )
     return SensorReadingOut(
         id=reading_id,
         sensorId=payload.sensorId,
-        value=payload.value,
+        value=float(payload.value),
         timestamp=payload.timestamp,
     )
 
